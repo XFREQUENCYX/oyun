@@ -1,0 +1,29 @@
+Bu klasördeki müzikler 0 A.D. oyunundandır.
+
+Copyright (C) Wildfire Games · http://www.wildfiregames.com/
+Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)
+http://creativecommons.org/licenses/by-sa/3.0/
+
+Değişiklikler: uzun parçalar kısaltıldı, ses düzeyleri eşitlendi, MP3'e
+çevrildi. Değiştirilmiş halleri de aynı lisansla paylaşılır.
+
+Kaynak: https://github.com/0ad/0ad (commit 61a3b9507d974084e6badb88a0826bd89a6d5b8b)
+  menu.mp3 <- Epitaph.ogg ve Hill_of_Sorrows.ogg (çok ağır çekilip kalınlaştırıldı,
+              üstüne davul ve tel sesi eklendi: tools/giris-ses.py)
+  valoria.mp3 <- Tavern_in_the_Mist.ogg
+  drakar.mp3 <- Harsh_Lands_Rugged_People.ogg
+  fields.mp3 <- The_Road_Ahead.ogg
+  night.mp3 <- Albian_Nocturne.ogg
+  forest.mp3 <- Highland_Mist.ogg
+  steppe.mp3 <- Sands_of_Time.ogg
+  snow.mp3 <- Midwinter.ogg
+  swamp.mp3 <- Hill_of_Sorrows.ogg
+  ruins.mp3 <- Epitaph.ogg
+  war.mp3 <- Calm_Before_the_Storm.ogg
+  battle.mp3 <- Taiko_2.ogg
+  battle2.mp3 <- Taiko_1.ogg
+  battle3.mp3 <- Rise_of_Macedon.ogg
+  meridan.mp3 <- Forging_a_City-State.ogg
+  outpost.mp3 <- Cisalpine_Gaul.ogg
+  outpost_d.mp3 <- Eastern_Dreams.ogg
+  boss.mp3 <- Only_300_Stood.ogg

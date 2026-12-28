@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Realms of War</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="apple-touch-icon" href="simge.png"><link rel="icon" href="simge.png"><link rel="manifest" href="uygulama.json"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Realms of War">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0a09;color:#d8cba8;font:18px Georgia,serif;text-align:center}
+form{padding:24px;width:min(340px,86vw)}h1{font-size:32px;color:#c9b98e;margin:0 0 18px}p{margin:12px 0 0;min-height:1.3em}
+input,button{box-sizing:border-box;width:100%;font:20px Georgia,serif;padding:12px;margin-top:12px;background:#17130e;color:#eadfbe;border:1px solid #6b5530;border-radius:0;text-align:center}
+button{background:#3a2d18;cursor:pointer}button:disabled{opacity:.5}.e{color:#e08a70}
+</style>
+</head>
+<body>
+<form>
+<h1>Realms of War</h1>
+<div>Bu oyuna davetle girilir. Sana verilen kodu yaz.</div>
+<input aria-label="Davet kodu" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" required>
+<button>Gir</button>
+<p role="status"></p>
+</form>
+<script>
+(() => {
+  const KAPI = {"tuz":"hJllYCGGOkeaZzfwpUcfkg==","tur":600000,"acik":"BMpko31ZPYedQSrn3r2XGdaDLr4afXk4rF4rvPxEKyRMSS9y0G+p3hkLY3r4l12+Wy18pi+xYaTT9HUf12aJFl0=","iv":"CFChtbuk+BObgrBa","dosya":"oyun-Q0ZDaHRidW.bin","boy":13540871,"davetli":[{"oiv":"nxnMopspOoSdb4qx","ozel":"4ED8UEWX4NvisMABTJe4KM60uQVA/bEzyakTG/0AVhLkOuJEH3+HG+rknNJ3Z4pqsLCg1Te02vKawMnASH/O6WgI0Aoaa+OJ8FVNwf32qqiKEeQy2mngHFtfCRKLF1voTSGZq6+qAzrSNq8HHD9Z7dB2CpWannVrSpHlgzHuQpmukEIUmlNA++0VeKcOqwUlE0gzOVa1QM8CQA==","aiv":"1TrQ2GMO7/+gavyq","anahtar":"WV7x7hKa91WNxEoYBH6A2FxiYeOT0t9iE/fYMiH9/M8ZmbePreSrwErMV2KaJ/Lh"},{"oiv":"AIitNq7rz8xXe0Uy","ozel":"e18+jDjBu3RcWAUMGHerjCtU+5gZ/HfxbTPKG6TjbAkTjYtcbMQCVyOdUiv5dhXmTKYYf6Hl2RY825Mwx+j3Nqk5WZtI5PyEFLjm9PkVhq4ebXfqJ3c3ZtsNgQCM4ytVQSx8pCVlyYl8w2G0uL7huaRoI6tzd3U4SZ6tlax75rW2tp2uIWOiV5Pk/2odi9VH+CW8FhJZwXD27Q==","aiv":"XJwHORQgGzs0g9of","anahtar":"AS5mC/aeNVexCW9T08c6THf/Ctwu6vpUX9AjXNucUsUvc5684BZk+T5FVCYphMS1"}]};
+  const form = document.querySelector('form'), input = form.querySelector('input'), button = form.querySelector('button'), note = form.querySelector('p');
+  const say = (text, bad) => { note.textContent = text; note.className = bad ? 'e' : ''; };
+  const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const S = crypto.subtle;
+  const aes = (key, iv, data) => S.decrypt({ name: 'AES-GCM', iv: bytes(iv) }, key, data);
+  /** Kod → kişinin özel anahtarı → bu sürümün anahtarı. */
+  async function contentKey(code) {
+    const base = await S.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+    const lock = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(KAPI.tuz), iterations: KAPI.tur }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const eph = await S.importKey('raw', bytes(KAPI.acik), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+    for (const g of KAPI.davetli) {
+      let own;
+      try { own = await aes(lock, g.oiv, bytes(g.ozel)); } catch { continue; }
+      const mine = await S.importKey('pkcs8', own, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveKey']);
+      const wrap = await S.deriveKey({ name: 'ECDH', public: eph }, mine, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      return S.importKey('raw', await aes(wrap, g.aiv, bytes(g.anahtar)), 'AES-GCM', false, ['decrypt']);
+    }
+    return null;
+  }
+  async function download() {
+    const res = await fetch(KAPI.dosya);
+    if (!res.ok) throw new Error('indirme');
+    const data = new Uint8Array(KAPI.boy);
+    let at = 0;
+    for (const reader = res.body.getReader(); ;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      data.set(value, at);
+      at += value.length;
+      say(`Oyun iniyor: %${Math.floor((at / KAPI.boy) * 100)}`);
+    }
+    if (at !== KAPI.boy) throw new Error('eksik');
+    return data;
+  }
+  async function enter(typed) {
+    const code = typed.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    button.disabled = true;
+    say('Kod deneniyor...');
+    try {
+      const key = await contentKey(code);
+      if (!key) {
+        localStorage.removeItem('davet-kodu');
+        button.disabled = false;
+        return say('Bu kod geçerli değil.', true);
+      }
+      localStorage.setItem('davet-kodu', code);
+      const packed = await aes(key, KAPI.iv, await download());
+      const html = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+      document.open();
+      document.write(html);
+      document.close();
+    } catch (error) {
+      console.error(error);
+      button.disabled = false;
+      say('Oyun açılamadı. İnternetini denetleyip yeniden dene.', true);
+    }
+  }
+  form.onsubmit = (e) => { e.preventDefault(); void enter(input.value); };
+  if (!window.crypto?.subtle || !window.DecompressionStream) return say('Tarayıcın eski: iPhone için iOS 16.4 ya da üstü gerekir.', true);
+  const saved = localStorage.getItem('davet-kodu');
+  if (saved) { input.value = saved; void enter(saved); }
+})();
+</script>
+</body>
+</html>
