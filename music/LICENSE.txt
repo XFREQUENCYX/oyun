@@ -26,4 +26,16 @@ Kaynak: https://github.com/0ad/0ad (commit 61a3b9507d974084e6badb88a0826bd89a6d5
   meridan.mp3 <- Forging_a_City-State.ogg
   outpost.mp3 <- Cisalpine_Gaul.ogg
   outpost_d.mp3 <- Eastern_Dreams.ogg
+  valoria2.mp3 <- Celtic_Pride.ogg
+  drakar2.mp3 <- In_the_Shadow_of_Olympus.ogg
+  meridan2.mp3 <- Mediterranean_Waves.ogg
+  fields2.mp3 <- Peaks_of_Atlas.ogg
+  wilds.mp3 <- Celtica.ogg
+  hubnight.mp3 <- Water's_Edge.ogg
+  depths.mp3 <- Dried_Tears.ogg
+  shrine.mp3 <- Juno_Protect_You.ogg
+  ash.mp3 <- Ammon-Ra.ogg
   boss.mp3 <- Only_300_Stood.ogg
+
+amb_*.mp3: doğa sesleri. amb_day ve amb_wood 0 A.D.'nin day_temperate_gen_03 ve
+_01 kayıtlarından (aynı lisans); ötekiler tools/doga-sesleri.py ile hesaplandı.
